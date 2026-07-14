@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#c2185b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="约会邀请">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <title>可以和我一起约会嘛？</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      background: linear-gradient(135deg, #ffeef8 0%, #fff0f5 50%, #ffe4e1 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: #5a2d4e;
+    }
+
+    .page {
+      display: none;
+      min-height: 100vh;
+      padding: 40px 24px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      animation: fadeIn 0.6s ease-out;
+    }
+
+    .page.active { display: flex; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      33% { transform: translateY(-15px) rotate(5deg); }
+      66% { transform: translateY(-8px) rotate(-3deg); }
+    }
+
+    @keyframes heartBeat {
+      0%, 100% { transform: scale(1); }
+      14% { transform: scale(1.1); }
+      28% { transform: scale(1); }
+      42% { transform: scale(1.1); }
+      70% { transform: scale(1); }
+    }
+
+    .emoji {
+      font-size: 64px;
+      margin-bottom: 20px;
+      display: inline-block;
+    }
+
+    .emoji.bounce { animation: bounce 2s infinite; }
+    .emoji.float { animation: float 3s ease-in-out infinite; }
+    .emoji.pulse { animation: pulse 2s infinite; }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      line-height: 1.4;
+      color: #d63384;
+    }
+
+    h2 {
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: #c2185b;
+    }
+
+    p {
+      font-size: 16px;
+      line-height: 1.6;
+      color: #7a3b5c;
+      margin-bottom: 24px;
+      max-width: 320px;
+    }
+
+    .system-text {
+      background: rgba(255, 255, 255, 0.7);
+      padding: 12px 20px;
+      border-radius: 20px;
+      font-size: 14px;
+      color: #888;
+      margin-bottom: 24px;
+      backdrop-filter: blur(10px);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 20px;
+    }
+
+    .btn {
+      padding: 14px 36px;
+      border: none;
+      border-radius: 50px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      min-width: 140px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #ff6b9d, #c2185b);
+      color: white;
+      box-shadow: 0 4px 15px rgba(194, 24, 91, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(194, 24, 91, 0.4);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.95);
+    }
+
+    .btn-secondary {
+      background: white;
+      color: #999;
+      border: 2px solid #e0e0e0;
+    }
+
+    .btn-secondary:hover {
+      border-color: #ff6b9d;
+      color: #ff6b9d;
+    }
+
+    .btn-option {
+      background: white;
+      border: 2px solid #ffd1e8;
+      color: #c2185b;
+      padding: 16px 24px;
+      min-width: 120px;
+      margin: 6px;
+    }
+
+    .btn-option:hover, .btn-option.selected {
+      background: linear-gradient(135deg, #ff6b9d, #c2185b);
+      color: white;
+      border-color: #c2185b;
+      transform: translateY(-2px);
+    }
+
+    .heart {
+      color: #ff6b9d;
+      display: inline-block;
+      animation: heartBeat 1.5s infinite;
+    }
+
+    .result-card {
+      background: white;
+      border-radius: 24px;
+      padding: 24px;
+      margin: 20px 0;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      width: 100%;
+      max-width: 340px;
+      text-align: left;
+    }
+
+    .result-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid #f0e0e8;
+    }
+
+    .result-item:last-child { border-bottom: none; }
+
+    .result-icon {
+      font-size: 24px;
+      margin-right: 16px;
+      width: 32px;
+      text-align: center;
+    }
+
+    .result-label {
+      font-size: 12px;
+      color: #999;
+      margin-bottom: 2px;
+    }
+
+    .result-value {
+      font-size: 16px;
+      font-weight: 600;
+      color: #c2185b;
+    }
+
+    .result-value.pending {
+      color: #ccc;
+      font-style: italic;
+    }
+
+    .floating-hearts {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .floating-heart {
+      position: absolute;
+      font-size: 20px;
+      animation: floatUp 6s linear infinite;
+      opacity: 0.6;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+      10% { opacity: 0.6; }
+      90% { opacity: 0.6; }
+      100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+    }
+
+    .bottom-hearts {
+      margin-top: 20px;
+      font-size: 20px;
+      letter-spacing: 8px;
+    }
+
+    .food-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      max-width: 300px;
+      margin: 20px auto;
+    }
+
+    .food-item {
+      background: white;
+      border: 2px solid #ffd1e8;
+      border-radius: 16px;
+      padding: 20px 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: center;
+    }
+
+    .food-item .food-emoji { font-size: 36px; margin-bottom: 8px; display: block; }
+    .food-item .food-name { font-size: 14px; color: #7a3b5c; font-weight: 500; }
+    .food-item:hover, .food-item.selected {
+      background: linear-gradient(135deg, #fff0f5, #ffe4e1);
+      border-color: #ff6b9d;
+      transform: translateY(-3px);
+      box-shadow: 0 4px 12px rgba(255, 107, 157, 0.2);
+    }
+    .food-item.selected .food-name { color: #c2185b; font-weight: 700; }
+
+    .date-picker, .time-picker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      max-width: 320px;
+      margin: 20px auto;
+    }
+
+    .date-option, .time-option {
+      background: white;
+      border: 2px solid #ffd1e8;
+      border-radius: 12px;
+      padding: 12px 20px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 14px;
+      color: #7a3b5c;
+    }
+
+    .date-option:hover, .date-option.selected,
+    .time-option:hover, .time-option.selected {
+      background: linear-gradient(135deg, #ff6b9d, #c2185b);
+      color: white;
+      border-color: #c2185b;
+      transform: translateY(-2px);
+    }
+
+    .progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #ff6b9d, #c2185b);
+      transition: width 0.5s ease;
+      z-index: 100;
+    }
+
+    .typing-effect {
+      overflow: hidden;
+      white-space: nowrap;
+      animation: typing 2s steps(20, end);
+    }
+
+    @keyframes typing {
+      from { width: 0; }
+      to { width: 100%; }
+    }
+
+    .no-btn {
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .confetti {
+      position: fixed;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: #ff6b9d;
+      animation: confettiFall 3s ease-out forwards;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+
+    .shake { animation: shake 0.5s ease-in-out; }
+
+    .final-message {
+      font-size: 18px;
+      line-height: 1.8;
+      color: #7a3b5c;
+      margin: 20px 0;
+    }
+
+    .final-emoji {
+      font-size: 80px;
+      margin-bottom: 20px;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    .share-tip {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.7);
+      color: white;
+      padding: 10px 20px;
+      border-radius: 20px;
+      font-size: 12px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+      z-index: 100;
+    }
+    .share-tip.show { opacity: 1; }
+
+    @media (max-width: 360px) {
+      h1 { font-size: 24px; }
+      .emoji { font-size: 48px; }
+      .btn { padding: 12px 28px; min-width: 120px; font-size: 14px; }
+      .food-grid { gap: 8px; }
+      .food-item { padding: 16px 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+  <div class="floating-hearts" id="floatingHearts"></div>
+  <div class="share-tip" id="shareTip">💡 点击右上角，分享给TA</div>
+
+  <!-- 第1页：开场 -->
+  <div class="page active" id="page1">
+    <div class="emoji bounce">🌸</div>
+    <h1>可以和我一起约会嘛？！</h1>
+    <p style="font-size: 18px; color: #ff6b9d; font-weight: 600;">这是一个需要勇气的网页</p>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="goToPage(2)">💗 愿意</button>
+      <button class="btn btn-secondary no-btn" id="noBtn" onclick="handleNo()">不要</button>
+    </div>
+  </div>
+
+  <!-- 第2页：系统提示 -->
+  <div class="page" id="page2">
+    <div class="emoji pulse">🥜</div>
+    <div class="system-text">💻 系统检测到：对方已经紧张到开始写网页了</div>
+    <p>没想到你真的点进来了<br>这说明...你也在期待吗？</p>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="goToPage(3)">继续看下去 👀</button>
+    </div>
+  </div>
+
+  <!-- 第3页：惊喜 -->
+  <div class="page" id="page3">
+    <div class="emoji" style="animation: shake 1s ease-in-out;">😭</div>
+    <h1>等下，你真的点了愿意？？</h1>
+    <p>我都已经准备好被你点"不要"了<br>结果...你居然真的想见我？</p>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="goToPage(4)">那当然 ☺️</button>
+    </div>
+  </div>
+
+  <!-- 第4页：选择日期 -->
+  <div class="page" id="page4">
+    <div class="emoji float">📅</div>
+    <h2>所以...你什么时候有空？☺️</h2>
+    <p>选一个我们有空的日子吧</p>
+    <div class="date-picker" id="datePicker">
+      <div class="date-option" data-val="今天" onclick="selectDate(this)">今天</div>
+      <div class="date-option" data-val="明天" onclick="selectDate(this)">明天</div>
+      <div class="date-option" data-val="这个周末" onclick="selectDate(this)">这个周末</div>
+      <div class="date-option" data-val="下周五" onclick="selectDate(this)">下周五</div>
+      <div class="date-option" data-val="下周六" onclick="selectDate(this)">下周六</div>
+      <div class="date-option" data-val="哪天都行" onclick="selectDate(this)">哪天都行</div>
+    </div>
+    <div class="btn-group" style="margin-top: 30px;">
+      <button class="btn btn-primary" id="dateNextBtn" onclick="goToPage(5)" style="opacity: 0.5; pointer-events: none;">下一步 ⏰</button>
+    </div>
+  </div>
+
+  <!-- 第5页：选择时间 -->
+  <div class="page" id="page5">
+    <div class="emoji float">⏰</div>
+    <h2>几点见？</h2>
+    <p>约个具体时间，我会准时到</p>
+    <div class="time-picker" id="timePicker">
+      <div class="time-option" data-val="11:00" onclick="selectTime(this)">11:00</div>
+      <div class="time-option" data-val="12:00" onclick="selectTime(this)">12:00</div>
+      <div class="time-option" data-val="14:00" onclick="selectTime(this)">14:00</div>
+      <div class="time-option" data-val="17:00" onclick="selectTime(this)">17:00</div>
+      <div class="time-option" data-val="18:00" onclick="selectTime(this)">18:00</div>
+      <div class="time-option" data-val="19:00" onclick="selectTime(this)">19:00</div>
+    </div>
+    <div class="btn-group" style="margin-top: 30px;">
+      <button class="btn btn-primary" id="timeNextBtn" onclick="goToPage(6)" style="opacity: 0.5; pointer-events: none;">下一步 🍽️</button>
+    </div>
+  </div>
+
+  <!-- 第6页：选择食物 -->
+  <div class="page" id="page6">
+    <div class="emoji float">🍽️</div>
+    <h2>我们吃点什么？✨</h2>
+    <p>挑一个今天的约会氛围<br>你想吃什么？</p>
+    <div class="food-grid" id="foodGrid">
+      <div class="food-item" data-val="火锅" onclick="selectFood(this)">
+        <span class="food-emoji">🍲</span>
+        <span class="food-name">热辣火锅</span>
+      </div>
+      <div class="food-item" data-val="日料" onclick="selectFood(this)">
+        <span class="food-emoji">🍣</span>
+        <span class="food-name">精致日料</span>
+      </div>
+      <div class="food-item" data-val="烤肉" onclick="selectFood(this)">
+        <span class="food-emoji">🥩</span>
+        <span class="food-name">烤肉BBQ</span>
+      </div>
+      <div class="food-item" data-val="西餐" onclick="selectFood(this)">
+        <span class="food-emoji">🍝</span>
+        <span class="food-name">浪漫西餐</span>
+      </div>
+      <div class="food-item" data-val="甜品" onclick="selectFood(this)">
+        <span class="food-emoji">🍰</span>
+        <span class="food-name">下午茶甜品</span>
+      </div>
+      <div class="food-item" data-val="你定" onclick="selectFood(this)">
+        <span class="food-emoji">🎁</span>
+        <span class="food-name">你来决定</span>
+      </div>
+    </div>
+    <div class="btn-group" style="margin-top: 30px;">
+      <button class="btn btn-primary" id="foodNextBtn" onclick="goToPage(7)" style="opacity: 0.5; pointer-events: none;">确认约会 💗</button>
+    </div>
+  </div>
+
+  <!-- 第7页：最终结果 -->
+  <div class="page" id="page7">
+    <div class="final-emoji">🥰</div>
+    <h1>真开心你没有拒绝～</h1>
+    <div class="final-message">
+      我会准时出现<br>
+      带着一点紧张和很多期待
+    </div>
+    <div class="result-card">
+      <div class="result-item">
+        <span class="result-icon">📅</span>
+        <div>
+          <div class="result-label">DATE</div>
+          <div class="result-value" id="resultDate">待定</div>
+        </div>
+      </div>
+      <div class="result-item">
+        <span class="result-icon">⏰</span>
+        <div>
+          <div class="result-label">TIME</div>
+          <div class="result-value" id="resultTime">待定</div>
+        </div>
+      </div>
+      <div class="result-item">
+        <span class="result-icon">🍽️</span>
+        <div>
+          <div class="result-label">MENU</div>
+          <div class="result-value" id="resultMenu">待定</div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-hearts">
+      <span class="heart">♥</span>
+      <span class="heart" style="animation-delay: 0.2s">♥</span>
+      <span class="heart" style="animation-delay: 0.4s">♥</span>
+      <span class="heart" style="animation-delay: 0.6s">♥</span>
+      <span class="heart" style="animation-delay: 0.8s">♥</span>
+    </div>
+  </div>
+
+  <script>
+    // 状态
+    let selections = { date: null, time: null, food: null };
+    let currentPage = 1;
+    const totalPages = 7;
+
+    // 初始化飘浮爱心
+    function createFloatingHearts() {
+      const container = document.getElementById('floatingHearts');
+      const hearts = ['♥', '♡', '✿', '❀', '✽'];
+      for (let i = 0; i < 15; i++) {
+        const heart = document.createElement('div');
+        heart.className = 'floating-heart';
+        heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+        heart.style.left = Math.random() * 100 + '%';
+        heart.style.animationDuration = (4 + Math.random() * 4) + 's';
+        heart.style.animationDelay = Math.random() * 4 + 's';
+        heart.style.color = `hsl(${330 + Math.random() * 30}, 80%, ${70 + Math.random() * 20}%)`;
+        heart.style.fontSize = (12 + Math.random() * 16) + 'px';
+        container.appendChild(heart);
+      }
+    }
+
+    // 更新进度条
+    function updateProgress() {
+      const progress = ((currentPage - 1) / (totalPages - 1)) * 100;
+      document.getElementById('progressBar').style.width = progress + '%';
+    }
+
+    // 页面切换
+    function goToPage(n) {
+      document.getElementById('page' + currentPage).classList.remove('active');
+      setTimeout(() => {
+        currentPage = n;
+        document.getElementById('page' + n).classList.add('active');
+        updateProgress();
+        if (n === 7) {
+          updateResult();
+          createConfetti();
+          showShareTip();
+        }
+      }, 100);
+    }
+
+    // 处理"不要"按钮
+    function handleNo() {
+      const btn = document.getElementById('noBtn');
+      btn.style.transform = `translate(${Math.random() * 100 - 50}px, ${Math.random() * 60 - 30}px)`;
+      btn.textContent = ['再想想？', '别走嘛', '真的不要？', '我会难过的', '考虑一下', '点错了？'][Math.floor(Math.random() * 6)];
+      btn.style.borderColor = '#ff6b9d';
+      btn.style.color = '#ff6b9d';
+    }
+
+    // 选择日期
+    function selectDate(el) {
+      document.querySelectorAll('.date-option').forEach(e => e.classList.remove('selected'));
+      el.classList.add('selected');
+      selections.date = el.dataset.val;
+      const nextBtn = document.getElementById('dateNextBtn');
+      nextBtn.style.opacity = '1';
+      nextBtn.style.pointerEvents = 'auto';
+    }
+
+    // 选择时间
+    function selectTime(el) {
+      document.querySelectorAll('.time-option').forEach(e => e.classList.remove('selected'));
+      el.classList.add('selected');
+      selections.time = el.dataset.val;
+      const nextBtn = document.getElementById('timeNextBtn');
+      nextBtn.style.opacity = '1';
+      nextBtn.style.pointerEvents = 'auto';
+    }
+
+    // 选择食物
+    function selectFood(el) {
+      document.querySelectorAll('.food-item').forEach(e => e.classList.remove('selected'));
+      el.classList.add('selected');
+      selections.food = el.dataset.val;
+      const nextBtn = document.getElementById('foodNextBtn');
+      nextBtn.style.opacity = '1';
+      nextBtn.style.pointerEvents = 'auto';
+    }
+
+    // 更新结果
+    function updateResult() {
+      document.getElementById('resultDate').textContent = selections.date || '待定';
+      document.getElementById('resultTime').textContent = selections.time || '待定';
+      document.getElementById('resultMenu').textContent = selections.food || '待定';
+    }
+
+    // 彩纸效果
+    function createConfetti() {
+      const colors = ['#ff6b9d', '#c2185b', '#ffd1e8', '#ff4081', '#f50057', '#ff80ab', '#ffc1e3'];
+      for (let i = 0; i < 40; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDuration = (2 + Math.random() * 2) + 's';
+        piece.style.animationDelay = Math.random() * 1 + 's';
+        piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 4000);
+      }
+    }
+
+    // 显示分享提示
+    function showShareTip() {
+      setTimeout(() => {
+        document.getElementById('shareTip').classList.add('show');
+      }, 2000);
+    }
+
+    // 初始化
+    createFloatingHearts();
+    updateProgress();
+
+    // 禁止缩放（微信内体验更好）
+    document.addEventListener('gesturestart', function(e) { e.preventDefault(); });
+    document.addEventListener('dblclick', function(e) { e.preventDefault(); });
+
+    // 注册 Service Worker，让页面可以离线运行并像 APP 一样添加到主屏幕
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('./sw.js').then(function(registration) {
+          console.log('SW 注册成功: ', registration.scope);
+        }).catch(function(err) {
+          console.log('SW 注册失败: ', err);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
